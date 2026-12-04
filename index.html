@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Butasi Hospital - Patient Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="in">
+    <div class="logo" aria-hidden="true">+</div>
+    <div><div class="hn">Butasi Hospital</div><div class="sub">Patient Portal</div></div>
+    <button id="out" class="g" hidden onclick="T=localStorage.bh='';auth(0)">Log out</button>
+  </div>
+</header>
+<div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+<main id="m"></main>
+<div id="status" class="sr-only" role="status" aria-live="polite"></div>
+<footer>AI and ML mini project, ISBAT</footer>
+<script>
+const $=s=>document.querySelector(s);
+let T=localStorage.bh||'';
+const clean=v=>typeof v==='string'?v.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])):Array.isArray(v)?v.map(clean):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,clean(x)])):v;
+async function api(u,b){
+  const r=await fetch('/api/'+u,{method:b?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});
+  const j=await r.json();
+  if(!r.ok){const e=new Error(typeof j.detail==='string'?j.detail:'Something went wrong');e.status=r.status;throw e}
+  return clean(j)
+}
+const announce=(m,isError=false)=>{$('#status').textContent=m;const n=$('#notice');n.textContent=m;n.hidden=!m;n.classList.toggle('error',isError)};
+const err=m=>{if($('#e'))$('#e').textContent=m};
+function togglePassword(id,button){const input=$('#'+id);if(!input)return;input.type=input.type==='password'?'text':'password';button.textContent=input.type==='password'?'Show':'Hide'}
+
+function auth(reg,note=''){
+  $('#out').hidden=true;
+  $('#m').innerHTML=`<div class="card narrow"><h2>${reg?'Register':'Login'}</h2>${note?`<p class="ok">${note}</p>`:''}<p class="sub">${reg?'Use the phone number you gave the hospital so we can find your records.':'Enter your phone number and password.'}</p>
+    <form onsubmit="return go(event,${reg})">
+      ${reg?'<label>Full name<input id="n" required></label>':''}
+      <label>Phone number<input id="p" placeholder="07XX XXX XXX" required></label>
+      ${reg?'<label>Email (optional)<input id="em" type="email"></label><label>Age<input id="ag" type="number" min="0" max="120"></label>':''}
+      <label>Password<div class="password-field"><input id="pw" type="password" minlength="8" required><button type="button" class="sm" onclick="togglePassword('pw',this)">Show</button></div></label>
+      ${reg?'<label>Confirm password<div class="password-field"><input id="cpw" type="password" minlength="8" required><button type="button" class="sm" onclick="togglePassword(\'cpw\',this)">Show</button></div></label>':''}
+      ${reg?'<p><label class="i"><input type="checkbox" id="cs" required> I agree that my care team can see my dose and symptom records.</label></p>':''}
+      <p id="e" class="err" role="alert" aria-live="assertive"></p>
+      <button>${reg?'Register':'Login'}</button>
+    </form>
+    <p class="sub">${reg?'Already registered? <a href="#" onclick="auth(0);return false">Login</a>':'New patient? <a href="#" onclick="auth(1);return false">Register here</a>'}</p>
+  </div>`
+}
+
+async function go(ev,reg){
+  ev.preventDefault();
+  const button=ev.submitter;
+  if(button)button.disabled=true;
+  try{
+    if(reg&&$('#pw').value!==$('#cpw').value){err('Passwords do not match.');return false}
+    const r=await api(reg?'register':'login',{name:reg?$('#n').value:'',phone:$('#p').value,email:reg?$('#em').value:'',age:reg?+$('#ag').value:0,password:$('#pw').value,confirm_password:reg?$('#cpw').value:'',consent:reg?$('#cs').checked:false});
+    T=localStorage.bh=r.token;
+    await dash(r.linked?`We found your Butasi Hospital record (${r.visits} previous visits) and linked it to your account.`:reg?'Account created. Your next visit will be booked as a first visit.':'')
+  }catch(x){err(x.message)}
+  finally{if(button)button.disabled=false}
+  return false
+}
+
+const SY=['Dizziness','Thirst','Fever','Nausea','Pain','Headache','Cough','Chest pain','Trouble breathing','Fainting','Other'];
+const dayOptions=[0,1,2,3,4,5,6].map(x=>'<option value="'+x+'">'+(x?'In '+x+' day(s)':'Today')+'</option>').join('');
+const doseStatus={wait:'Waiting',in:'With the clinician',done:'Completed'};
+
+async function dash(note=''){
+  let d;
+  try{d=await api('me')}
+  catch(x){
+    if(x.status===401){T=localStorage.bh='';return auth(0)}
+    announce('Could not load your information. Please try again.',true);
+    if(!$('#m').children.length)$('#m').innerHTML='<div class="card" role="alert">Your information could not be loaded. Check your connection and try again.</div>';
+    return
+  }
+  $('#out').hidden=false;
+  const a=d.appt,r=d.next,hours=d.type==='NEW'?[8,9,10,11]:[12,13,14,15];
+  const appointment=a
+    ?`<div class="big">${a.when}</div><p>${a.t==='NEW'?'First visit':'Follow-up visit'}, Outpatient Department</p><p class="sub">Queue status: ${doseStatus[a.s]}. Estimated wait: ${a.wait} minutes.<br>${a.t==='NEW'?'First visits are seen in the morning clinic.':'Follow-up visits are seen in the afternoon follow-up lane.'}</p><button class="sm g" onclick="ca(this)">Cancel</button> <button class="sm" onclick="ra(this)">Reschedule</button>`
+    :`<p>No appointment booked. You will be booked as a <b>${d.type==='NEW'?'first visit':'follow-up visit'}</b>.</p><label>Day<select id="bd">${dayOptions}</select></label><label>Preferred time (${d.type==='NEW'?'morning':'afternoon'})<select id="bh">${hours.map(h=>'<option value="'+h+'">'+h+':00</option>').join('')}</select></label><button onclick="bk(this)">Book appointment</button><p id="e" class="err" role="alert" aria-live="assertive"></p>`;
+  const doses=d.doses.length
+    ?`<table><thead><tr><th scope="col">Time</th><th scope="col">Medicine</th><th scope="col">Status / action</th></tr></thead><tbody>${d.doses.map(x=>{
+      const state=x.st==='pending'||x.st==='unconfirmed'
+        ?`${x.st==='unconfirmed'?'<span class="err">Unconfirmed</span><br>':''}<button class="sm" onclick="mk(${x.i},'taken',this)">Taken</button> <button class="sm g" onclick="mk(${x.i},'missed',this)">Missed</button>`
+        :x.st==='taken'?'Taken '+(x.at||''):'Missed '+(x.at||'');
+      return `<tr><td>${x.t}</td><td>${x.m}</td><td>${state}</td></tr>`
+    }).join('')}</tbody></table>`
+    :'<p class="sub">No medication prescribed yet.</p>';
+  const reminder=r
+    ?`<p>${r.med} at ${r.due}<br><span class="sub">Prototype model estimate (not clinically validated): <b>${r.risk}%</b> (${r.drivers.join(', ')})<br>Plan: ${r.tone}, sent at ${r.send}</span></p><div class="sms">${r.msg}</div>`
+    :'<p class="sub">No upcoming reminders.</p>';
+  const history=['m','a','e'].map(k=>`<tr><td>${{m:'Morning',a:'Afternoon',e:'Evening'}[k]}</td><td>${d.hist[k][0]}</td><td>${d.hist[k][1]}</td></tr>`).join('');
+  $('#m').innerHTML=`${note?`<p class="ok">${note}</p>`:''}${d.checkin?'<p class="warn">Your care team would like to know how you are feeling. Please use the Report symptoms box below.</p>':''}
+    <h2>Welcome, ${d.name.split(' ')[0]}</h2><p class="sub">Patient no. ${d.id} | ${d.phone} | Clinic time ${d.clock}</p>
+    <div class="grid">
+      <div class="card"><h3>My appointment</h3>${appointment}</div>
+      <div class="card"><h3>My medication today</h3>${doses}</div>
+      <div class="card"><h3>Next reminder</h3>${reminder}</div>
+      <div class="card"><h3>Report symptoms</h3>
+        <form onsubmit="return sy(event)">
+          <fieldset><legend><b>Compared to when you started treatment, I am:</b></legend>
+            <label class="i"><input type="radio" name="tr" value="better"> Better</label>
+            <label class="i"><input type="radio" name="tr" value="same"> The same</label>
+            <label class="i"><input type="radio" name="tr" value="worse"> Worse</label>
+          </fieldset>
+          <p><b>Symptoms:</b><br>${SY.map(s=>`<label class="i"><input type="checkbox" class="sy" value="${s}"> ${s}</label>`).join('')}</p>
+          <label>How severe (1 mild, 5 very severe)<select id="sv"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <label>Notes<textarea id="nt" rows="2"></textarea></label>
+          <p class="warn">For chest pain, trouble breathing or fainting, go to the hospital now. Do not wait for a reply.</p>
+          <p id="e2" class="err" role="alert" aria-live="assertive"></p><button>Send to my doctor</button>
+        </form>
+      </div>
+      <div class="card"><h3>Messages from the hospital</h3>${d.log.length?d.log.map(m=>`<div class="sms"><span class="sub">${m.t}</span><br>${m.x}</div>`).join(''):'<p class="sub">No messages yet.</p>'}</div>
+      <div class="card"><h3>History</h3><table><thead><tr><th scope="col">Time of day</th><th scope="col">Taken</th><th scope="col">Missed</th></tr></thead><tbody>${history}</tbody></table></div>
+    </div>`;
+  if(note)announce(note)
+}
+
+async function bk(button){
+  button.disabled=true;announce('Booking appointment...');
+  try{await api('book',{hour:+$('#bh').value,day:+$('#bd').value});await dash('Appointment booked. A confirmation SMS has been sent to your phone.')}
+  catch(x){err(x.message);announce(x.message,true)}
+  finally{button.disabled=false}
+}
+async function ca(button){
+  if(!confirm('Cancel this appointment?'))return;
+  button.disabled=true;
+  try{await api('appointment/cancel',{});await dash('Appointment cancelled.')}
+  catch(x){announce(x.message,true)}
+  finally{button.disabled=false}
+}
+async function ra(button){
+  const day=prompt('Reschedule in how many days? (0 to 6)', '1');
+  if(day===null)return;
+  const hour=prompt('Preferred hour (8 to 15)', '12');
+  if(hour===null)return;
+  button.disabled=true;
+  try{await api('appointment/reschedule',{day:+day,hour:+hour});await dash('Appointment rescheduled.')}
+  catch(x){announce(x.message,true)}
+  finally{button.disabled=false}
+}
+async function mk(i,st,button){
+  button.disabled=true;announce('Saving dose...');
+  try{await api('dose',{i,st});await dash(st==='taken'?'Dose recorded.':'Missed dose recorded. Your reminders for this time of day will start earlier.')}
+  catch(x){announce(x.message,true);if($('#e'))err(x.message)}
+  finally{button.disabled=false}
+}
+async function sy(ev){
+  ev.preventDefault();
+  const t=document.querySelector('input[name=tr]:checked'),button=ev.submitter;
+  if(!t){$('#e2').textContent='Choose how you feel compared to when you started.';return false}
+  if(button)button.disabled=true;
+  announce('Sending symptom report...');
+  try{
+    const result=await api('symptom',{trend:t.value,sym:[...document.querySelectorAll('.sy:checked')].map(x=>x.value),sev:+$('#sv').value,note:$('#nt').value});
+    const note=result.doctors.length
+      ?`Your report was sent to ${result.doctors.map(name=>'Dr '+name).join(', ')}.`
+      :'Your report was saved, but no doctor is assigned to you yet. Please contact reception.';
+    await dash(note)
+  }catch(x){$('#e2').textContent=x.message;announce(x.message,true)}
+  finally{if(button)button.disabled=false}
+  return false
+}
+
+T?dash():auth(0)
+</script>
+</body>
+</html>

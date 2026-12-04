@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#222;background:#f2f2f2}
+header{background:#1f6f8b;color:#fff;padding:10px 16px;border-bottom:4px solid #14485c}.in{max-width:980px;margin:auto;display:flex;align-items:center;gap:10px}
+.logo{background:#fff;color:#c0392b;font-weight:bold;font-size:24px;width:32px;height:32px;text-align:center;line-height:32px}.hn{font-size:20px;font-weight:bold}header .sub{color:#d6eaf2}
+#out{margin-left:auto}main{max-width:980px;margin:auto;padding:14px 16px 40px}h2{font-size:20px;border-bottom:2px solid #1f6f8b;padding-bottom:4px;color:#14485c}h3{font-size:15px;margin:0 0 8px;color:#14485c}
+.sub{color:#666;font-size:12px}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}.card{background:#fff;border:1px solid #999;padding:12px;overflow-x:auto;min-width:0}.narrow{max-width:380px;margin:20px auto}
+label{display:block;font-weight:bold;margin:8px 0}label.i{font-weight:normal;display:inline-block;margin:2px 10px 2px 0}input,select,textarea{display:block;width:100%;padding:5px;margin-top:3px;border:1px solid #888;font:inherit}input[type=checkbox],input[type=radio]{display:inline;width:auto}
+button{background:#2e86c1;color:#fff;border:1px solid #1b5e87;padding:7px 12px;font:inherit;cursor:pointer;margin:2px 0}button.g{background:#eee;color:#222;border-color:#888}button.sm{padding:4px 8px;font-size:12px}button:disabled{opacity:.6;cursor:wait}.link-button{background:none;color:#145d82;border:0;text-decoration:underline;padding:2px;text-align:left}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #c0392b;outline-offset:2px}
+.password-field{display:flex;align-items:center;gap:6px}.password-field input{flex:1}.password-field button{white-space:nowrap}
+.doctor-assignment{border-top:1px solid #ccc;padding:10px 0}.doctor-assignment h4{margin:0 0 6px}.assignment-patients{max-height:220px;overflow:auto;border:1px solid #ccc;padding:4px 8px;margin:6px 0}.assignment-patient{font-weight:normal;cursor:pointer}
+.patient-summary{border-top:1px solid #ccc;margin-top:10px;padding-top:10px}
+input,select,textarea{min-height:36px}fieldset{border:1px solid #bbb;margin:8px 0;padding:8px}legend{padding:0 4px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}.demo-tools{display:none;margin-top:8px}body.demo-mode .demo-tools{display:block}.demo-tools summary{cursor:pointer;font-weight:bold;color:#555}
+.err{color:#c0392b;margin:4px 0}.ok{background:#dff0d8;border:1px solid #9c9;padding:7px}.warn{background:#fcf3cf;border:1px solid #d4ac0d;padding:6px;margin:6px 0}.urg{background:#c0392b;color:#fff;padding:1px 6px;font-size:11px}.notice{max-width:980px;margin:10px auto 0;padding:8px 12px;background:#dff0d8;border:1px solid #9c9}.notice.error{background:#fbe9e7;border-color:#c0392b;color:#81231b}
+.big{font-size:22px;font-weight:bold}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left}th{background:#e8eef1}
+.sms{background:#eef;border:1px solid #99c;padding:6px;margin-bottom:6px}.k{display:flex;gap:24px;flex-wrap:wrap}.k b{font-size:22px;display:block}
+.chart{display:flex;gap:4px;align-items:flex-end;height:150px;border-bottom:1px solid #444;position:relative}.chart:after{content:"";position:absolute;left:0;right:0;bottom:75px;border-top:1px dashed #c0392b}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.lb{display:flex;gap:4px}.lb span{flex:1;text-align:center;font-size:11px;color:#666}.n{background:#d68910}.f{background:#2e86c1}
+.bar{height:6px;background:#ddd}.bar i{display:block;height:100%;background:#1f6f8b}footer{text-align:center;color:#777;font-size:12px;padding:14px}
+@media(max-width:480px){main{padding:10px 10px 28px}.grid{grid-template-columns:1fr}.card{padding:10px}header{padding:8px 10px}.hn{font-size:18px}button{min-height:40px}.sm{min-height:36px}table{font-size:13px}}
