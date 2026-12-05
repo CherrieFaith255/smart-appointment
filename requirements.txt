@@ -6,3 +6,4 @@ PyJWT
 scikit-learn
 python-dotenv
 httpx2
+psycopg[binary]
